@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07121f">
+  <meta name="description" content="Một tấm thiệp Giáng sinh dành riêng cho Trần Bích Thuỳ.">
+  <title>Giáng sinh an lành, Trần Bích Thuỳ!</title>
+  <link rel="preload" href="assets/winter-forest.jpg" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <canvas id="snowfall" class="snowfall" aria-hidden="true"></canvas>
+
+  <div class="page">
+    <header class="topbar">
+      <div class="controls" aria-label="Tùy chọn thiệp" role="group">
+        <button class="control edit-control" type="button" id="open-editor" aria-label="Chỉnh sửa thiệp" aria-haspopup="dialog" hidden>
+          <span class="control-icon" aria-hidden="true">✎</span><span class="edit-label">Chỉnh sửa</span>
+        </button>
+        <button class="control" type="button" id="layout-toggle" aria-label="Bố cục cây" title="Bố cục cây" aria-pressed="false" aria-controls="tree-layout-frame" hidden>
+          <span class="control-icon" aria-hidden="true">⤢</span><span class="layout-label">Bố cục cây</span>
+        </button>
+        <button class="control" type="button" id="choose-card-image" aria-label="Đổi ảnh" title="Đổi ảnh" hidden>
+          <span class="control-icon" aria-hidden="true">▧</span><span class="photo-label">Đổi ảnh</span>
+        </button>
+        <input id="card-image-file" type="file" accept="image/*" hidden>
+        <button class="control" type="button" id="music-toggle" aria-label="Nhạc" aria-pressed="false" hidden>
+          <span class="control-icon" aria-hidden="true">♫</span><span class="effect-label">Nhạc</span>
+        </button>
+      </div>
+    </header>
+    <div class="card-image-size" id="card-image-size" hidden>
+      <label for="card-image-zoom">Kích thước ảnh</label>
+      <input id="card-image-zoom" type="range" min="50" max="200" step="5" value="100" aria-valuetext="100%">
+      <output id="card-image-percent" for="card-image-zoom" aria-hidden="true">100%</output>
+    </div>
+    <p class="card-image-status" id="card-image-status" role="status"></p>
+
+    <main class="card" aria-label="Thiệp Giáng sinh">
+      <div class="card-photo" id="card-photo" aria-hidden="true" hidden></div>
+      <figure class="tree" id="tree" aria-label="Cây thông kết từ tên Trần Bích Thuỳ">
+        <div class="tree-art">
+          <div class="tree-glow" aria-hidden="true"></div>
+          <canvas class="tree-outline" id="tree-outline" aria-hidden="true"></canvas>
+          <div class="garlands" aria-hidden="true">
+            <i class="garland"></i><i class="garland"></i><i class="garland"></i><i class="garland"></i>
+          </div>
+          <div class="ornaments" aria-hidden="true">
+            <i class="spark" style="--x:31%;--y:16%;--size:10px"></i>
+            <i class="spark" style="--x:64%;--y:9%;--size:7px"></i>
+            <i class="spark dot" style="--x:69%;--y:24%;--size:5px"></i>
+            <i class="spark dot" style="--x:38%;--y:28%;--size:4px"></i>
+            <i class="spark" style="--x:72%;--y:35%;--size:14px"></i>
+            <i class="spark" style="--x:27%;--y:39%;--size:9px"></i>
+            <i class="spark dot cool" style="--x:34%;--y:47%;--size:4px"></i>
+            <i class="spark dot" style="--x:77%;--y:51%;--size:5px"></i>
+            <i class="spark dot" style="--x:21%;--y:55%;--size:5px"></i>
+            <i class="spark dot" style="--x:68%;--y:58%;--size:5px"></i>
+            <i class="spark cool" style="--x:82%;--y:64%;--size:10px"></i>
+            <i class="spark" style="--x:16%;--y:68%;--size:13px"></i>
+            <i class="spark dot" style="--x:25%;--y:73%;--size:5px"></i>
+            <i class="spark dot cool" style="--x:89%;--y:77%;--size:4px"></i>
+            <i class="spark" style="--x:78%;--y:82%;--size:14px"></i>
+            <i class="spark dot" style="--x:12%;--y:83%;--size:4px"></i>
+            <i class="spark cool" style="--x:25%;--y:88%;--size:8px"></i>
+            <i class="spark dot" style="--x:68%;--y:88%;--size:4px"></i>
+          </div>
+          <button class="tree-star" id="tree-star" type="button" aria-label="Đèn cây thông" aria-pressed="false" disabled>
+            <span class="star-shape" aria-hidden="true"></span>
+          </button>
+          <ul class="tree-rows" id="tree-rows" aria-hidden="true">
+            <li>T</li>
+            <li>Tr</li>
+            <li>Trầ</li>
+            <li>Trần</li>
+            <li>Trần B</li>
+            <li>Trần Bí</li>
+            <li>Trần Bíc</li>
+            <li>Trần Bích</li>
+            <li>Trần Bích T</li>
+            <li>Trần Bích Th</li>
+            <li>Trần Bích Thu</li>
+            <li>Trần Bích Thuỳ</li>
+          </ul>
+          <button class="tree-wish" id="open-wish" type="button" aria-label="Kéo đứt dây để mở lời chúc" aria-haspopup="dialog" aria-controls="wish" title="Kéo đứt dây để mở lời chúc" hidden inert>
+            <span class="tree-wish-thread" aria-hidden="true"></span>
+            <span class="tree-wish-envelope" aria-hidden="true"></span>
+          </button>
+          <button class="tree-wish-anchor" id="wish-anchor" type="button" aria-label="Kéo hoặc dùng phím mũi tên để đổi nhánh treo thư" title="Đổi nhánh treo thư" hidden inert></button>
+          <div class="tree-base" aria-hidden="true">
+            <span class="tree-gift tree-gift--gold"></span>
+            <span class="tree-gift tree-gift--pine"></span>
+          </div>
+        </div>
+      </figure>
+      <div class="tree-layout-frame" id="tree-layout-frame" role="group" aria-label="Điều chỉnh cây thông" hidden>
+        <button class="tree-layout-move" type="button" aria-label="Kéo hoặc dùng phím mũi tên để di chuyển cây"></button>
+        <button class="tree-layout-resize" type="button" aria-label="Kéo hoặc dùng phím mũi tên để đổi kích thước cây" title="Đổi kích thước cây">⤢</button>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="wish" id="wish" aria-label="Lời chúc Giáng sinh">
+    <div class="wish-envelope-back" aria-hidden="true"></div>
+    <div class="wish-envelope-lid" aria-hidden="true">
+      <div class="wish-envelope-flap"><span>✦</span></div>
+    </div>
+    <div class="wish-letter-slot" id="wish-letter" inert>
+      <div class="wish-letter">
+        <div class="wish-decoration" aria-hidden="true">✧</div>
+        <p class="dedication" data-recipient>Gửi Trần Bích Thuỳ</p>
+        <h2 id="wish-title" tabindex="-1">Giáng sinh an lành!</h2>
+        <p id="wish-message">Chúc bạn một mùa Giáng sinh thật ấm áp và đầy niềm vui.</p>
+        <div class="wish-rule" aria-hidden="true">✦</div>
+      </div>
+    </div>
+    <button class="wish-reveal" id="reveal-wish" type="button" aria-label="Đọc thư" aria-controls="wish-letter" aria-expanded="false" hidden></button>
+    <button class="wish-envelope-front" id="close-envelope" type="button" aria-label="Mở phong thư" autofocus></button>
+    <form method="dialog">
+      <button class="close-wish" type="submit" aria-label="Đóng lời chúc">×</button>
+    </form>
+  </dialog>
+
+  <dialog class="editor" id="editor" aria-labelledby="editor-title">
+    <form class="editor-form" id="editor-form">
+      <h2 id="editor-title">Chỉnh sửa thiệp</h2>
+      <label for="editor-name">Tên người nhận</label>
+      <input type="text" id="editor-name" maxlength="42" autocomplete="off" required autofocus>
+
+      <label for="editor-heading">Tiêu đề thư</label>
+      <input type="text" id="editor-heading" maxlength="100" autocomplete="off" required>
+
+      <label for="editor-message">Nội dung thư</label>
+      <textarea id="editor-message" rows="5" maxlength="1600" required></textarea>
+
+      <div class="editor-actions">
+        <button class="control" type="button" id="cancel-editor">Hủy</button>
+        <button class="wish-button" type="submit">Lưu thay đổi</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
