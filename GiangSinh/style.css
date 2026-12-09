@@ -87,7 +87,7 @@ body::before {
   background:
     linear-gradient(110deg, #040b16b3, #08152535 76%),
     linear-gradient(0deg, #050c17a6, transparent 38%, transparent 72%, #050c1780),
-    url("assets/winter-forest.jpg") center 57% / cover no-repeat;
+    url("assets/anh-goc/winter-forest.jpg") center 57% / cover no-repeat;
 }
 
 button {
@@ -170,9 +170,7 @@ button:focus-visible {
   padding: 1.65rem clamp(2rem, 5.3vw, 5.2rem);
   border: 1px solid #f3cd8e48;
   border-radius: 1.65rem;
-  background:
-    radial-gradient(ellipse at 50% 43%, #081527b0, transparent 72%),
-    linear-gradient(180deg, #07122190, #07152435 62%, #07132185);
+  background: linear-gradient(180deg, #07122190, #07152435 62%, #07132185);
   box-shadow: 0 1.1rem 4.5rem #02091255, inset 0 0 0 4px #09101b34;
 }
 
@@ -204,7 +202,6 @@ button:focus-visible {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: brightness(.78);
   scale: var(--card-image-scale, 1);
 }
 
@@ -325,14 +322,6 @@ button:focus-visible {
   width: 100%;
   aspect-ratio: 1 / var(--tree-aspect-height, 1.06);
   padding-top: 3cqw;
-}
-
-.tree-glow {
-  position: absolute;
-  z-index: -2;
-  inset: -11% -12% -9%;
-  pointer-events: none;
-  background: radial-gradient(ellipse 48% 45% at 50% 47%, #071427e6 8%, #08182cbd 42%, #08182c42 73%, #08182c00 100%);
 }
 
 .tree-outline {
@@ -457,7 +446,7 @@ button:focus-visible {
 .tree-wish-anchor:is(:hover, :focus-visible, :active)::after { background: #fff2ce; }
 .tree-wish-anchor:focus-visible { outline-offset: -4px; }
 
-.tree.is-lit :is(.tree-wish, .tree-wish-anchor) {
+.tree.is-lit :is(.tree-wish, .tree-wish-anchor, .tree-gift--open) {
   opacity: 1;
   visibility: visible;
 }
@@ -614,6 +603,25 @@ button:focus-visible {
   transform: rotate(-7deg);
 }
 
+.tree-gift--open {
+  padding: 0;
+  border: 0;
+  box-shadow: 0 .12rem .2rem #040c178a, 0 0 .6rem #ffd39466;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.tree-gift--open::after {
+  position: absolute;
+  inset: -.65rem -.2rem;
+  content: "";
+}
+
+.tree-gift--open:is(:hover, :focus-visible) {
+  scale: 1.08;
+  box-shadow: 0 .12rem .2rem #040c178a, 0 0 1rem #ffd3949c;
+}
+
 .tree-gift--pine {
   --ribbon: #e8c88b;
   --paper-light: #71978e;
@@ -737,7 +745,74 @@ button:focus-visible {
   background: transparent;
 }
 
-.wish::backdrop, .editor::backdrop { background: #040b16cc; backdrop-filter: blur(5px); }
+.wish::backdrop, .editor::backdrop, .gift::backdrop { background: #040b16cc; backdrop-filter: blur(5px); }
+
+.gift {
+  width: min(26rem, 100% - 1.5rem, 66dvh);
+  max-height: calc(100dvh - 1.5rem);
+  padding: clamp(.9rem, 3vw, 1.4rem);
+  border: 1px solid #f3cd8e65;
+  border-radius: 1.25rem;
+  background: linear-gradient(150deg, #1d293c, #0a1525 67%);
+  box-shadow: 0 1rem 4rem #030916a0;
+  color: var(--ivory);
+}
+
+.gift h2 {
+  margin: 0 0 .85rem;
+  color: var(--gold);
+  text-align: center;
+  font: 600 clamp(1.2rem, 4vw, 1.8rem)/1.25 var(--serif);
+}
+
+.gift h2:focus { outline: none; }
+.gift-stage { position: relative; padding-bottom: 2.35rem; }
+
+.gift-photo {
+  overflow: hidden;
+  aspect-ratio: 1;
+  border: 2px solid #f3cd8e;
+  border-radius: .7rem;
+  box-shadow: 0 0 1.15rem #ffd0893a;
+}
+
+.gift-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.gift-box {
+  right: auto;
+  bottom: .2rem;
+  left: 50%;
+  width: 3.3rem;
+  height: 1.65rem;
+  translate: -50% 0;
+  transform: none;
+}
+
+.gift-box::before { opacity: 0; }
+.gift-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: .7rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .gift[open] .gift-photo { animation: gift-photo-rise .65s .24s cubic-bezier(.2, .7, .25, 1) both; }
+  .gift[open] .gift-box { animation: gift-box-pop .48s ease-out both; }
+  .gift[open] .gift-box::before { animation: gift-lid-pop .52s ease-out both; }
+}
+
+@keyframes gift-photo-rise {
+  from { opacity: 0; transform: translateY(2.25rem) scale(.82); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes gift-box-pop {
+  0%, 100% { scale: 1; }
+  34% { scale: 1.14 .9; }
+  62% { scale: .96 1.05; }
+}
+
+@keyframes gift-lid-pop {
+  0%, 18% { opacity: 1; transform: none; }
+  64% { opacity: 1; transform: translate(1.1rem, -2.1rem) rotate(18deg); }
+  to { opacity: 0; transform: translate(2.5rem, -1.1rem) rotate(31deg); }
+}
 
 .wish-letter-slot {
   position: relative;
@@ -852,7 +927,6 @@ button:focus-visible {
   touch-action: manipulation;
 }
 
-.wish:not(.is-envelope-open) .wish-envelope-front:enabled:is(:hover, :focus-visible) { filter: brightness(1.1); }
 .wish-envelope-front:focus-visible { outline-offset: -2px; }
 .wish:not(.is-envelope-open) .wish-envelope-front { clip-path: none; }
 .wish:not(.is-envelope-open) .wish-envelope-front::before {
@@ -948,6 +1022,13 @@ button:focus-visible {
 
 @media (prefers-reduced-motion: no-preference) {
   .tree-wish-anchor { transition: opacity var(--wish-fade-time) ease-in-out, visibility 0s linear var(--wish-fade-time); }
+  .tree-gift--open {
+    transition:
+      opacity var(--wish-fade-time) ease-in-out,
+      visibility 0s linear var(--wish-fade-time),
+      scale .2s ease,
+      box-shadow .2s ease;
+  }
   .tree-wish {
     --wish-return-easing: cubic-bezier(.24, 1.35, .45, 1);
     transition:
@@ -957,7 +1038,7 @@ button:focus-visible {
       --wish-drag-y .3s var(--wish-return-easing),
       --wish-drag-tilt .3s var(--wish-return-easing);
   }
-  .tree.is-lit :is(.tree-wish, .tree-wish-anchor) { transition-delay: 0s; }
+  .tree.is-lit :is(.tree-wish, .tree-wish-anchor, .tree-gift--open) { transition-delay: 0s; }
   .tree-wish:is(.is-pulling, .is-swinging) { transition-property: opacity, visibility; }
   .tree-wish.is-detached { transition-duration: var(--wish-detach-time), 0s, 0s, 0s, 0s; }
   .tree-wish.is-detached + .tree-wish-anchor { transition-duration: var(--wish-detach-time), 0s; }
@@ -1183,7 +1264,6 @@ button:focus-visible {
     background: linear-gradient(180deg, #081323d9, #07152569 60%, #071321be);
   }
   .tree { width: min(100%, 26rem); }
-  .tree-glow { inset-inline: -5%; }
 }
 
 @media (max-width: 31rem) {

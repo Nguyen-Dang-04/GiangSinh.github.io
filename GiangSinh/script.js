@@ -98,6 +98,7 @@ const treeOutline = document.querySelector("#tree-outline");
 const outlineContext = treeOutline.getContext("2d");
 const wishButton = document.querySelector("#open-wish");
 const wishAnchor = document.querySelector("#wish-anchor");
+const treeGifts = tree.querySelectorAll(".tree-gift--open");
 const treeLayout = { x: 0, y: 0, scale: 1 };
 const hanger = { points: [], frame: 0 };
 let outlineArtwork;
@@ -485,6 +486,7 @@ star.addEventListener("click", () => {
   star.setAttribute("aria-pressed", String(lit));
   wishButton.inert = !lit;
   wishAnchor.inert = !lit;
+  for (const giftButton of treeGifts) giftButton.inert = !lit;
   updateOutlineAnimation();
 });
 
@@ -612,17 +614,46 @@ layoutObserver.observe(treeCard);
 layoutObserver.observe(tree);
 layoutToggle.hidden = false;
 
+function installImagePicker(button, input, getPreview, status) {
+  let latestRequest = 0;
+  button.addEventListener("click", () => input.click());
+  input.addEventListener("change", async () => {
+    const file = input.files[0];
+    input.value = "";
+    if (!file) return;
+
+    const preview = getPreview();
+    const request = ++latestRequest;
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.alt = preview.querySelector("img")?.alt ?? "";
+    image.src = url;
+    status.textContent = "";
+    try {
+      await image.decode();
+      if (request !== latestRequest) return;
+      const previousImage = preview.firstElementChild;
+      preview.replaceChildren(image);
+      if (previousImage?.src.startsWith("blob:")) URL.revokeObjectURL(previousImage.src);
+    } catch {
+      if (request === latestRequest && preview === getPreview()) {
+        status.textContent = "Không mở được ảnh này. Bạn thử chọn một ảnh khác nhé.";
+      }
+    } finally {
+      if (!image.isConnected) URL.revokeObjectURL(url);
+    }
+  });
+}
+
 const chooseCardImage = document.querySelector("#choose-card-image");
-const cardImageFile = document.querySelector("#card-image-file");
 const cardPhoto = document.querySelector("#card-photo");
-const cardImageStatus = document.querySelector("#card-image-status");
 const cardImageSize = document.querySelector("#card-image-size");
 const cardImageZoom = document.querySelector("#card-image-zoom");
 const cardImagePercent = document.querySelector("#card-image-percent");
-let cardImageRequest = 0;
-
 chooseCardImage.hidden = false;
-chooseCardImage.addEventListener("click", () => cardImageFile.click());
+cardImageSize.hidden = false;
+installImagePicker(chooseCardImage, document.querySelector("#card-image-file"), () => cardPhoto,
+  document.querySelector("#card-image-status"));
 
 function updateCardImageZoom() {
   const zoom = cardImageZoom.valueAsNumber;
@@ -633,33 +664,30 @@ function updateCardImageZoom() {
 
 cardImageZoom.addEventListener("input", updateCardImageZoom);
 
-cardImageFile.addEventListener("change", async () => {
-  const file = cardImageFile.files[0];
-  cardImageFile.value = "";
-  if (!file) return;
-
-  const request = ++cardImageRequest;
-  const url = URL.createObjectURL(file);
-  const image = new Image();
-  image.alt = "";
-  image.src = url;
-  cardImageStatus.textContent = "";
-  try {
-    await image.decode();
-    if (request !== cardImageRequest) return;
-    const previousImage = cardPhoto.firstElementChild;
-    cardPhoto.replaceChildren(image);
-    cardPhoto.hidden = false;
-    cardImageSize.hidden = false;
-    if (previousImage) URL.revokeObjectURL(previousImage.src);
-  } catch {
-    if (request === cardImageRequest) {
-      cardImageStatus.textContent = "Không mở được ảnh này. Bạn thử chọn một ảnh khác nhé.";
-    }
-  } finally {
-    if (!image.isConnected) URL.revokeObjectURL(url);
+const gift = document.querySelector("#gift");
+if (typeof gift.showModal === "function") {
+  const giftBox = gift.querySelector(".gift-box");
+  const giftStatus = document.querySelector("#gift-image-status");
+  const boxes = [
+    { button: document.querySelector("#open-gift"), photo: document.querySelector("#gift-photo"), color: "tree-gift--gold" },
+    { button: document.querySelector("#open-pine-gift"), photo: document.querySelector("#pine-gift-photo"), color: "tree-gift--pine" },
+  ];
+  let currentBox = boxes[0];
+  for (const box of boxes) {
+    box.button.hidden = false;
+    box.button.addEventListener("click", () => {
+      currentBox.photo.hidden = true;
+      giftBox.classList.remove(currentBox.color);
+      currentBox = box;
+      currentBox.photo.hidden = false;
+      giftBox.classList.add(currentBox.color);
+      giftStatus.textContent = "";
+      gift.showModal();
+    });
   }
-});
+  installImagePicker(document.querySelector("#choose-gift-image"), document.querySelector("#gift-image-file"),
+    () => currentBox.photo, giftStatus);
+}
 
 const wish = document.querySelector("#wish");
 
