@@ -391,8 +391,7 @@ button:focus-visible {
 
 .tree-wish {
   --wish-fall-distance: 16px;
-  --wish-thread-y: calc(var(--wish-rest-drop, 1rem) + var(--wish-drag-y));
-  --wish-thread-length: calc(hypot(var(--wish-drag-x), var(--wish-thread-y)) + clamp(0px, var(--wish-thread-y), 2px));
+  --wish-thread-y: calc(var(--wish-rest-drop, 1rem) + var(--wish-drag-y, 0px));
   position: absolute;
   z-index: 1;
   top: var(--wish-top, 54%);
@@ -459,14 +458,21 @@ button:focus-visible {
   top: var(--wish-thread-top, -.65rem);
   left: 50%;
   width: 1.5px;
-  height: var(--wish-thread-length);
+  height: var(--wish-thread-length, calc(var(--wish-rest-drop, 1rem) + 2px));
   border-radius: 1px;
   background: #f6cb96;
   box-shadow: 0 0 .28rem #ffbd786b;
   pointer-events: none;
   translate: -50% 0;
-  transform: rotate(calc(-1 * atan2(var(--wish-drag-x), var(--wish-thread-y))));
+  transform: rotate(var(--wish-thread-angle, 0rad));
   transform-origin: center top;
+}
+
+@supports (height: hypot(3px, 4px)) and (transform: rotate(calc(-1 * atan2(1px, 1px)))) {
+  .tree-wish-thread {
+    height: calc(hypot(var(--wish-drag-x, 0px), var(--wish-thread-y)) + clamp(0px, var(--wish-thread-y), 2px));
+    transform: rotate(calc(-1 * atan2(var(--wish-drag-x, 0px), var(--wish-thread-y))));
+  }
 }
 
 .tree-wish-envelope {
@@ -480,8 +486,8 @@ button:focus-visible {
     linear-gradient(36deg, #f2ca90 0 47%, transparent 48%),
     linear-gradient(142deg, #f9e3ba, #d29b64);
   box-shadow: 0 .15rem .4rem #030d1abf, 0 0 .65rem #ffc67c8c;
-  translate: var(--wish-drag-x) var(--wish-drag-y);
-  rotate: var(--wish-drag-tilt);
+  translate: var(--wish-drag-x, 0px) var(--wish-drag-y, 0px);
+  rotate: var(--wish-drag-tilt, 0deg);
   transform-origin: center top;
   transition: filter .22s ease, scale .22s ease;
 }
@@ -769,6 +775,7 @@ button:focus-visible {
 .gift-stage { position: relative; padding-bottom: 2.35rem; }
 
 .gift-photo {
+  position: relative;
   overflow: hidden;
   aspect-ratio: 1;
   border: 2px solid #f3cd8e;
@@ -777,6 +784,48 @@ button:focus-visible {
 }
 
 .gift-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.gift-photo::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(108deg, transparent 35%, #fff4dc75 50%, transparent 65%);
+  transform: translateX(-100%);
+  pointer-events: none;
+  content: "";
+}
+
+.gift-burst {
+  position: absolute;
+  z-index: 1;
+  bottom: 1.7rem;
+  left: 50%;
+  pointer-events: none;
+}
+
+.gift-burst::before {
+  position: absolute;
+  inset: -3rem auto auto -4rem;
+  width: 8rem;
+  height: 6rem;
+  background: radial-gradient(ellipse closest-side, #ffe5b78c, #ffd18e44 42%, transparent);
+  opacity: 0;
+  content: "";
+}
+
+.gift-burst i {
+  --spark-distance: clamp(2.5rem, 16vw, 4.8rem);
+  position: absolute;
+  top: -.28rem;
+  left: -.28rem;
+  width: .56rem;
+  aspect-ratio: 1;
+  background: #ffe7b4;
+  clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%);
+  opacity: 0;
+}
+
+.gift-burst i:nth-child(even) { --spark-distance: clamp(2rem, 13vw, 3.8rem); background: #fff8e9; }
+.gift-burst i:nth-child(3n) { background: #c8f2e6; }
 
 .gift-box {
   right: auto;
@@ -793,8 +842,27 @@ button:focus-visible {
 
 @media (prefers-reduced-motion: no-preference) {
   .gift[open] .gift-photo { animation: gift-photo-rise .65s .24s cubic-bezier(.2, .7, .25, 1) both; }
+  .gift[open] .gift-photo::after { animation: gift-photo-shine .75s .56s ease-out both; }
   .gift[open] .gift-box { animation: gift-box-pop .48s ease-out both; }
   .gift[open] .gift-box::before { animation: gift-lid-pop .52s ease-out both; }
+  .gift[open] .gift-burst::before { animation: gift-burst-light .6s .16s ease-out both; }
+  .gift[open] .gift-burst i { animation: gift-spark .72s .2s cubic-bezier(.1, .7, .3, 1) both; }
+  .gift[open] .gift-burst i:nth-child(even) { animation-delay: .25s; }
+}
+
+@keyframes gift-photo-shine {
+  to { transform: translateX(100%); }
+}
+
+@keyframes gift-burst-light {
+  28% { opacity: .85; }
+  100% { opacity: 0; }
+}
+
+@keyframes gift-spark {
+  from { opacity: 0; transform: rotate(var(--spark-angle)) translateY(0) scale(.25); }
+  22% { opacity: 1; }
+  to { opacity: 0; transform: rotate(var(--spark-angle)) translateY(calc(-1 * var(--spark-distance))) scale(.4); }
 }
 
 @keyframes gift-photo-rise {
@@ -1125,12 +1193,12 @@ button:focus-visible {
 
 @keyframes tree-wish-fall {
   from {
-    translate: var(--wish-drag-x) var(--wish-drag-y);
-    rotate: var(--wish-drag-tilt);
+    translate: var(--wish-drag-x, 0px) var(--wish-drag-y, 0px);
+    rotate: var(--wish-drag-tilt, 0deg);
   }
   to {
-    translate: var(--wish-drag-x) calc(var(--wish-drag-y) + var(--wish-fall-distance));
-    rotate: calc(var(--wish-drag-tilt) + 12deg);
+    translate: var(--wish-drag-x, 0px) calc(var(--wish-drag-y, 0px) + var(--wish-fall-distance));
+    rotate: calc(var(--wish-drag-tilt, 0deg) + 12deg);
   }
 }
 

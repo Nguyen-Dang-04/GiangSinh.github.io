@@ -294,6 +294,10 @@ function positionTreeLetter(x, y, tilt) {
   wishButton.style.setProperty("--wish-drag-x", `${x}px`);
   wishButton.style.setProperty("--wish-drag-y", `${y}px`);
   wishButton.style.setProperty("--wish-drag-tilt", `${tilt}deg`);
+  const endY = (hanger.drop || 16) + y;
+  const overlap = Math.max(0, Math.min(2, endY));
+  wishButton.style.setProperty("--wish-thread-length", `${Math.hypot(x, endY) + overlap}px`);
+  wishButton.style.setProperty("--wish-thread-angle", `${-Math.atan2(x, endY)}rad`);
 }
 
 function stopHangerSwing() {
@@ -732,7 +736,8 @@ if (typeof wish.showModal === "function") {
 
   function resetTreeLetter() {
     wishButton.classList.remove("is-pulling", "is-snapping");
-    for (const property of ["--wish-drag-x", "--wish-drag-y", "--wish-drag-tilt", "--wish-tension"]) {
+    for (const property of ["--wish-drag-x", "--wish-drag-y", "--wish-drag-tilt",
+      "--wish-thread-length", "--wish-thread-angle", "--wish-tension"]) {
       wishButton.style.removeProperty(property);
     }
   }
