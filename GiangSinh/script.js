@@ -504,13 +504,16 @@ const layoutStorageKey = "giang-sinh-tree-layout";
 let layoutDrag;
 
 function applyTreeLayout(x, y, scale) {
-  scale = Math.max(0.6, Math.min(1.6, scale));
+  const maxScale = 1.6;
+  scale = Math.max(0.6, Math.min(maxScale, scale));
   const halfWidth = tree.offsetWidth * scale / 2;
   const halfHeight = tree.offsetHeight * scale / 2;
   const cardWidth = treeCard.clientWidth;
   const cardHeight = treeCard.clientHeight;
-  const roomX = Math.max(0, cardWidth / 2 - halfWidth);
-  const roomY = Math.max(0, cardHeight / 2 - halfHeight);
+  const edgeFactor = Math.min(1, (maxScale - scale) / 0.25);
+  const verticalAllowance = Math.min(40, Math.min(cardWidth, cardHeight) * 0.12);
+  const roomX = Math.max(0, cardWidth / 2 - halfWidth) + 80 * edgeFactor;
+  const roomY = Math.max(0, cardHeight / 2 - halfHeight) + verticalAllowance * edgeFactor;
   x = Math.max(-roomX, Math.min(roomX, x));
   y = Math.max(-roomY, Math.min(roomY, y));
   Object.assign(treeLayout, { x, y, scale });
